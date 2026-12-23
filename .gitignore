@@ -1,7 +1,8 @@
 # Lab host, account and license settings. Must never be committed.
 scripts/env.local.sh
 
-# Internal planning notes, kept local
+# Internal planning and study notes, kept local
+docs/briefs/
 docs/plans/
 docs/superpowers/
 

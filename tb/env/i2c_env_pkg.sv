@@ -4,6 +4,7 @@
 package i2c_env_pkg;
   import uvm_pkg::*;
   import wb_pkg::*;
+  import i2c_pkg::*;
 
   `include "i2c_env_cfg.svh"
   `include "i2c_env.svh"

@@ -14,6 +14,8 @@ class i2c_base_test extends uvm_test;
     cfg = i2c_env_cfg::type_id::create("cfg");
     if (!uvm_config_db#(virtual wb_if)::get(this, "", "wb_vif", cfg.wb.vif))
       `uvm_fatal("CFG", "tb_top did not provide \"wb_vif\"")
+    if (!uvm_config_db#(virtual i2c_if)::get(this, "", "i2c_slv_vif", cfg.i2c_slv.vif))
+      `uvm_fatal("CFG", "tb_top did not provide \"i2c_slv_vif\"")
 
     uvm_config_db#(i2c_env_cfg)::set(this, "env", "cfg", cfg);
     env = i2c_env::type_id::create("env", this);

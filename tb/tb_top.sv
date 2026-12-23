@@ -27,6 +27,8 @@ module tb_top;
   assign scl = scl_padoen_o ? 1'bz : scl_pad_o;
   assign sda = sda_padoen_o ? 1'bz : sda_pad_o;
 
+  i2c_if i2c_slv(.clk(clk), .scl(scl), .sda(sda));
+
   i2c_master_top dut (
     .wb_clk_i     (clk),
     .wb_rst_i     (rst),
@@ -49,6 +51,7 @@ module tb_top;
 
   initial begin
     uvm_config_db#(virtual wb_if)::set(null, "uvm_test_top", "wb_vif", wb);
+    uvm_config_db#(virtual i2c_if)::set(null, "uvm_test_top", "i2c_slv_vif", i2c_slv);
     run_test();
   end
 endmodule
