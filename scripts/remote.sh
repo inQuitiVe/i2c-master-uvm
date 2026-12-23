@@ -61,8 +61,10 @@ ssh "${ssh_opts[@]}" "$target" \
 [ "$rc" -eq 0 ] || { echo "remote.sh: cannot use $REMOTE_DIR on the server" >&2; exit 4; }
 
 rsh="ssh -p $REMOTE_PORT -o ControlPath=$REMOTE_CTL -o ControlMaster=no -o BatchMode=yes -o ConnectTimeout=10"
-rsync -az --delete -e "$rsh" \
-  --exclude=/.git --exclude=/.superpowers --exclude=/_incoming \
+# --no-perms: -a alone would give the directory the mode of the local folder
+# and undo the 700 set above.
+rsync -az --no-perms --delete -e "$rsh" \
+  --exclude=/.git --exclude=/.superpowers --exclude=/_incoming --exclude=/docs \
   --exclude=/sim/out --exclude=/scripts/env.local.sh \
   "$root/" "$target:$REMOTE_DIR/" || { echo "remote.sh: sync to the server failed" >&2; exit 4; }
 
