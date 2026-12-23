@@ -11,7 +11,17 @@ VCS     := vcs -full64 -sverilog -ntb_opts $(UVM) -timescale=1ns/1ps
 # $(call banner,<test name>) is the first line of every run.log.
 banner = echo "TEST=$(1) SEED=$(SEED) COMMIT=$(COMMIT)"
 
-.PHONY: hello orig_bench lint
+# One UVM test:  make run TEST=<name> [SEED=n] [PLUSARGS="+a +b"] [EXPECT_FAIL=1]
+TEST        ?=
+PLUSARGS    ?=
+EXPECT_FAIL ?= 0
+BUILD       := $(OUT)/build
+RUN_DIR      = $(OUT)/$(TEST)_$(SEED)
+RUN_LOG      = $(RUN_DIR)/run.log
+SOURCES     := $(wildcard ../rtl/i2c/*.v ../tb/*.sv ../tb/*/*.sv ../tb/*/*.svh) \
+               rtl.f tb.f Makefile
+
+.PHONY: hello orig_bench lint compile run
 hello: ## toolchain check: randomize, constraint and covergroup under UVM
 	mkdir -p $(OUT)/hello
 	$(call banner,hello) > $(OUT)/hello/run.log
@@ -36,6 +46,33 @@ orig_bench: ## testbench shipped with the core, as a baseline
 	grep -q 'received 5a' $(OUT)/orig_bench/run.log
 	! grep -E 'ERROR|Data compare error' $(OUT)/orig_bench/run.log
 	@echo "orig_bench: passed, $$(grep -c 'Timing violation' $(OUT)/orig_bench/run.log) timing messages from the slave model (docs/notes/m0-rtl-check.md)"
+
+compile: $(BUILD)/simv ## build the UVM testbench
+
+$(BUILD)/simv: $(SOURCES)
+	mkdir -p $(BUILD)
+	$(VCS) -f tb.f -f rtl.f -top tb_top \
+	    -Mdir=$(BUILD)/csrc -o $@ -l $(BUILD)/compile.log
+
+# The banner is written before compiling, so a compile error cannot leave the
+# log of an earlier run in place. EXPECT_FAIL=1 needs the testbench itself to
+# report the failure; a compile error or a crash does not count.
+run: ## run one UVM test and judge its log
+	@test -n "$(TEST)" || { echo "run: set TEST=<name>"; exit 1; }
+	mkdir -p $(RUN_DIR)
+	$(call banner,$(TEST)) > $(RUN_LOG)
+	$(MAKE) --no-print-directory compile
+	cd $(RUN_DIR) && ../build/simv +UVM_TESTNAME=$(TEST) +UVM_NO_RELNOTES \
+	    +ntb_random_seed=$(SEED) $(PLUSARGS) >> run.log 2>&1
+ifeq ($(EXPECT_FAIL),1)
+	grep -q 'TEST FAILED' $(RUN_LOG)
+	@echo "run: $(TEST) seed $(SEED) failed, as expected"
+else
+	grep -q 'TEST PASSED' $(RUN_LOG)
+	grep -Eq '^UVM_ERROR : +0$$' $(RUN_LOG)
+	grep -Eq '^UVM_FATAL : +0$$' $(RUN_LOG)
+	@echo "run: $(TEST) seed $(SEED) passed"
+endif
 
 lint: ## syntax and lint check of the RTL, runs locally with Verilator
 	mkdir -p $(OUT)/lint

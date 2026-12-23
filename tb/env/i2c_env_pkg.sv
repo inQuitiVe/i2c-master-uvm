@@ -1,0 +1,10 @@
+`timescale 1ns/1ps
+`include "uvm_macros.svh"
+
+package i2c_env_pkg;
+  import uvm_pkg::*;
+  import wb_pkg::*;
+
+  `include "i2c_env_cfg.svh"
+  `include "i2c_env.svh"
+endpackage
