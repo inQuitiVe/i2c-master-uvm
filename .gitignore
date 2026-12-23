@@ -1,0 +1,23 @@
+# Lab host, account and license settings. Must never be committed.
+scripts/env.local.sh
+
+# Internal planning notes, kept local
+docs/plans/
+docs/superpowers/
+
+# Downloads waiting for review
+_incoming/
+
+# Simulator output
+sim/out/
+csrc/
+simv*
+ucli.key
+*.vpd
+*.vcd
+*.fsdb
+*.vdb/
+
+# Local tooling
+.superpowers/
+.DS_Store
