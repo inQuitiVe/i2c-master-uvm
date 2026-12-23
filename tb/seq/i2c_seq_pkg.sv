@@ -7,4 +7,5 @@ package i2c_seq_pkg;
 
   `include "i2c_reg_defs.svh"
   `include "wb_base_seq.svh"
+  `include "i2c_smoke_write_seq.svh"
 endpackage
